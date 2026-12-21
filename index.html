@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reorder Point, Plain — a free Buyer's Edge tool</title>
+<style>body{font-family:system-ui,Arial,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#1a1a1a}label{display:block;margin:.8rem 0 .2rem;font-weight:600}input{width:100%;padding:.5rem;font-size:1rem;box-sizing:border-box}button{margin-top:1rem;padding:.6rem 1.2rem;font-size:1rem;cursor:pointer}#out{margin-top:1.2rem;padding:1rem;border:1px solid #bbb;border-radius:8px}small{color:#444}</style>
+</head><body>
+<h1>Reorder Point, Plain</h1>
+<p>A free tool from The Buyer's Edge. Enter four numbers from your own records and get the reorder point for one part, in plain English: the stock level where an order should already be placed, so the part arrives before you run out. Everything runs in your browser. Nothing is uploaded, stored, or sent anywhere.</p>
+<p>Why this matters now: in Netstock's 2026 survey of more than 150 small and medium businesses, swings in supplier lead time were the top inventory planning factor for 29% of respondents and among the leading challenges for 77%. The fastest-moving group in that survey averaged 21-day lead times; the slowest averaged 79. A reorder point built on the quoted lead time instead of the longest realistic one is the quiet reason a shop runs out of a part it thought it had covered.</p>
+<h2>The four numbers</h2>
+<label>Average daily use (units per day)</label><input id="dailyUse" type="number" min="0" step="any" value="10">
+<label>Longest realistic lead time (days, not the quoted best case)</label><input id="leadDays" type="number" min="0" step="any" value="21">
+<label>Buffer days you want on top (for lead-time swings and demand spikes)</label><input id="bufferDays" type="number" min="0" step="any" value="7">
+<label>Units on hand right now</label><input id="onHand" type="number" min="0" step="any" value="400">
+<button id="go">Work out the reorder point</button>
+<div id="out" aria-live="polite"><strong>Worked example loaded.</strong> At 10 units a day, a 21-day lead time, and a 7-day buffer, the reorder point is 280 units. With 400 on hand the verdict is COVERED. Change any number and press the button.</div>
+<h2>How the math works</h2>
+<p>Lead-time demand is average daily use multiplied by the longest realistic lead time. Safety stock is average daily use multiplied by your buffer days. The reorder point is those two added together. Days of cover is units on hand divided by average daily use. That is the whole calculation, shown so you can check it on paper. For a small shop where one buyer wears many hats, the buffer days are where judgement lives: a part that stops a line earns more buffer than a part with three alternate suppliers. For a medium shop with a purchasing team and an ERP, run this per critical part and compare the result with the reorder point already in the system; a gap between the two is a conversation worth having before the next stockout, not after it.</p>
+<h2>Frequently asked questions</h2>
+<p><strong>Is this a forecast?</strong> No. It does arithmetic on numbers you enter. It does not predict demand, read your ERP, or know what your supplier will actually do.</p>
+<p><strong>What lead time should I enter?</strong> The longest realistic one you have actually seen for that part, not the number on the quote. The gap between those two numbers is exactly what the buffer is for.</p>
+<p><strong>Does this guarantee I will not run out?</strong> No. No reorder-point formula can promise that. It makes the order timing explicit so a late order is a decision, not a surprise.</p>
+<p><small>This page is a general educational calculator, not purchasing, inventory, or financial advice for any specific business. Decisions about a specific part stay with the buyer who knows that part. Dated December 21, 2026. A free tool from The Buyer's Edge, written from a senior buyer's seat in manufacturing procurement.</small></p>
+<script src="core.js"></script>
+<script>
+document.getElementById('go').addEventListener('click', function () {
+  var r = window.ReorderPoint.evaluate({
+    dailyUse: document.getElementById('dailyUse').value,
+    leadDays: document.getElementById('leadDays').value,
+    bufferDays: document.getElementById('bufferDays').value,
+    onHand: document.getElementById('onHand').value
+  });
+  var out = document.getElementById('out');
+  if (r.verdict === 'INCOMPLETE') { out.innerHTML = '<strong>' + r.verdict + '.</strong> ' + r.headline; return; }
+  out.innerHTML = '<strong>' + r.verdict + '.</strong> ' + r.headline +
+    '<br>Lead-time demand: ' + r.leadTimeDemand + ' units. Safety stock: ' + r.safetyStock +
+    ' units. Reorder point: ' + r.reorderPoint + ' units. Days of cover on hand: ' + r.daysOfCover + '.';
+});
+</script>
+</body></html>
